@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu Manager — Vendor Kitchen</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="topbar-mobile">
+    <button class="mobile-toggle" id="navToggle" aria-label="Open navigation">☰</button>
+    <span class="mobile-title">Menu Manager</span>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">🍳</div>
+        <div>
+          <div class="brand-name" data-brand-name>Vendor Kitchen</div>
+          <div class="brand-sub" data-brand-tagline>Control center</div>
+        </div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <a href="/"><span class="icon">📊</span>Overview</a>
+        <a href="/menu" class="active"><span class="icon">🍽️</span>Menu Manager</a>
+        <a href="/orders"><span class="icon">🔥</span>Kitchen Orders</a>
+        <a href="/analytics"><span class="icon">📈</span>Analytics</a>
+        <a href="/settings"><span class="icon">⚙️</span>Settings</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="status-line"><span class="pulse"></span><span>System online</span></div>
+        <div class="clock" id="clock">--:--</div>
+        <div class="foot-note" data-api-host>API · localhost:4001</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="content">
+        <div id="errorBanner" class="error-banner"></div>
+
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Menu</div>
+            <h1>Menu Manager</h1>
+            <p class="subtitle">Craft your menu and decide what customers can order.</p>
+          </div>
+          <div class="head-actions">
+            <span class="chip" id="menuChip">0 meals</span>
+            <button class="btn btn-primary" type="button" onclick="document.getElementById('name').focus()">＋ New meal</button>
+          </div>
+        </div>
+
+        <section class="card">
+          <h2>Add a new meal</h2>
+          <p class="hint">It appears in the customer app as soon as it's saved.</p>
+          <form id="mealForm" class="form-row">
+            <div class="field">
+              <label for="name">Meal name</label>
+              <input id="name" name="name" type="text" placeholder="e.g. Chicken Curry" required maxlength="120" autocomplete="off">
+            </div>
+            <div class="field" style="flex: 0 1 190px;">
+              <label for="price">Price</label>
+              <div class="money-input"><span>$</span><input id="price" name="price" type="number" placeholder="0.00" required min="0" step="0.01"></div>
+            </div>
+            <button class="btn btn-primary" type="submit">＋ Add meal</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div><h2>Your menu</h2><p class="hint" id="menuTotals">Loading…</p></div>
+            <button class="btn btn-secondary btn-small" id="refreshBtn" type="button">↻ Refresh</button>
+          </div>
+          <div class="toolbar">
+            <div class="search-box"><input id="menuSearch" type="search" placeholder="Search meals…" aria-label="Search meals"></div>
+            <div class="filter-group" id="menuFilters">
+              <button class="filter-btn active" type="button" data-filter="all">All</button>
+              <button class="filter-btn" type="button" data-filter="available">Available</button>
+              <button class="filter-btn" type="button" data-filter="hidden">Hidden</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Meal</th><th>Price</th><th>Availability</th><th style="text-align:right">Actions</th></tr></thead>
+              <tbody id="menuBody">
+                <tr><td><div class="skeleton" style="width:70%"></div></td><td><div class="skeleton" style="width:55%"></div></td><td><div class="skeleton" style="width:60%"></div></td><td><div class="skeleton" style="width:50%"></div></td></tr>
+                <tr><td><div class="skeleton" style="width:55%"></div></td><td><div class="skeleton" style="width:45%"></div></td><td><div class="skeleton" style="width:65%"></div></td><td><div class="skeleton" style="width:55%"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit meal -->
+  <div class="modal-backdrop" id="editModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+      <div class="modal-head"><h3 id="editTitle">Edit meal</h3><button class="icon-btn" type="button" data-close aria-label="Close">×</button></div>
+      <form id="editForm">
+        <div class="modal-body">
+          <input type="hidden" id="editId">
+          <div class="form-grid">
+            <div class="field full"><label for="editName">Meal name</label><input id="editName" type="text" required maxlength="120"></div>
+            <div class="field"><label for="editPrice">Price</label><div class="money-input"><span>$</span><input id="editPrice" type="number" required min="0" step="0.01"></div></div>
+            <div class="field">
+              <label>Availability</label>
+              <div class="availability" style="padding-top:8px">
+                <label class="switch"><input id="editAvailable" type="checkbox"><span class="slider"></span></label>
+                <span id="editAvailLabel" class="avail-pill on">Available</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+          <button class="btn btn-primary" type="submit">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete meal -->
+  <div class="modal-backdrop" id="deleteModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+      <div class="modal-head"><h3 id="deleteTitle">Remove meal?</h3><button class="icon-btn" type="button" data-close aria-label="Close">×</button></div>
+      <div class="modal-body">
+        <p class="hint" style="font-size:13px">“<strong id="deleteName">this meal</strong>” will be removed from the menu. Past orders keep their original item name.</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+        <button class="btn btn-danger" type="button" id="deleteConfirmBtn">Remove meal</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+  <script src="/common.js"></script>
+  <script src="/menu.js"></script>
+</body>
+</html>

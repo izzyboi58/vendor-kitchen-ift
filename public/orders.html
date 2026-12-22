@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitchen Orders — Vendor Kitchen</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="topbar-mobile">
+    <button class="mobile-toggle" id="navToggle" aria-label="Open navigation">☰</button>
+    <span class="mobile-title">Kitchen Orders</span>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">🍳</div>
+        <div>
+          <div class="brand-name" data-brand-name>Vendor Kitchen</div>
+          <div class="brand-sub" data-brand-tagline>Control center</div>
+        </div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <a href="/"><span class="icon">📊</span>Overview</a>
+        <a href="/menu"><span class="icon">🍽️</span>Menu Manager</a>
+        <a href="/orders" class="active"><span class="icon">🔥</span>Kitchen Orders</a>
+        <a href="/analytics"><span class="icon">📈</span>Analytics</a>
+        <a href="/settings"><span class="icon">⚙️</span>Settings</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="status-line"><span class="pulse" id="liveDot"></span><span id="sidebarStatus">System online</span></div>
+        <div class="clock" id="clock">--:--</div>
+        <div class="foot-note" data-api-host>API · localhost:4001</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="content">
+        <div id="errorBanner" class="error-banner"></div>
+
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Kitchen</div>
+            <h1>Kitchen Orders</h1>
+            <p class="subtitle">Move every ticket from the pass to the customer.</p>
+          </div>
+          <div class="head-actions">
+            <span class="chip"><span class="pulse" id="headerDot"></span><span id="liveText">Live · auto-refresh</span></span>
+            <button class="btn btn-secondary" type="button" id="exportBtn">↓ Export CSV</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat pending"><div class="icon">⏳</div><div class="value" id="countPending">0</div><div class="label">Pending</div></div>
+          <div class="stat preparing"><div class="icon">🍳</div><div class="value" id="countPreparing">0</div><div class="label">Preparing</div></div>
+          <div class="stat ready"><div class="icon">✅</div><div class="value" id="countReady">0</div><div class="label">Ready</div></div>
+          <div class="stat total"><div class="icon">📋</div><div class="value" id="countTotal">0</div><div class="label">Total orders</div></div>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <div><h2>Order queue</h2><p class="hint">Newest first · click a row for full order details.</p></div>
+            <button class="btn btn-secondary btn-small" id="refreshBtn" type="button">↻ Refresh now</button>
+          </div>
+          <div class="toolbar">
+            <div class="search-box"><input id="orderSearch" type="search" placeholder="Search customer, item or #id…" aria-label="Search orders"></div>
+            <div class="filter-group" id="orderFilters">
+              <button class="filter-btn active" type="button" data-filter="all">All</button>
+              <button class="filter-btn" type="button" data-filter="Pending">Pending</button>
+              <button class="filter-btn" type="button" data-filter="Preparing">Preparing</button>
+              <button class="filter-btn" type="button" data-filter="Ready">Ready</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Order</th><th>Customer</th><th>Item</th><th>Qty</th><th>Total</th><th>Status</th><th>Placed</th><th style="text-align:right">Action</th></tr></thead>
+              <tbody id="ordersBody">
+                <tr><td><div class="skeleton" style="width:70%"></div></td><td><div class="skeleton" style="width:80%"></div></td><td><div class="skeleton" style="width:75%"></div></td><td><div class="skeleton" style="width:40%"></div></td><td><div class="skeleton" style="width:65%"></div></td><td><div class="skeleton" style="width:80%"></div></td><td><div class="skeleton" style="width:85%"></div></td><td><div class="skeleton" style="width:90%"></div></td></tr>
+                <tr><td><div class="skeleton" style="width:60%"></div></td><td><div class="skeleton" style="width:70%"></div></td><td><div class="skeleton" style="width:65%"></div></td><td><div class="skeleton" style="width:45%"></div></td><td><div class="skeleton" style="width:55%"></div></td><td><div class="skeleton" style="width:70%"></div></td><td><div class="skeleton" style="width:75%"></div></td><td><div class="skeleton" style="width:80%"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Order detail -->
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-head">
+        <div><h3 id="detailTitle">Order details</h3><p class="hint" id="detailSubtitle">—</p></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-item"><span>Customer</span><strong id="detailCustomer">—</strong></div>
+          <div class="detail-item"><span>Item</span><strong id="detailItem">—</strong></div>
+          <div class="detail-item"><span>Quantity</span><strong id="detailQty">—</strong></div>
+          <div class="detail-item"><span>Total</span><strong id="detailTotal">—</strong></div>
+          <div class="detail-item"><span>Placed</span><strong id="detailPlaced">—</strong></div>
+          <div class="detail-item"><span>Status</span><strong id="detailStatus">—</strong></div>
+        </div>
+        <p class="section-title" style="margin-top:24px">Progress</p>
+        <div class="timeline" id="detailTimeline"></div>
+        <p class="section-title" style="margin-top:22px">Change status</p>
+        <div class="status-control" id="detailStatusControl"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" type="button" data-close>Close</button>
+        <button class="btn btn-primary" type="button" id="detailAdvance">Next stage →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+  <script src="/common.js"></script>
+  <script src="/orders.js"></script>
+</body>
+</html>

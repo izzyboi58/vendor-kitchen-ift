@@ -1,0 +1,17 @@
+{
+  "name": "vendor-kitchen-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vendor Kitchen website, SQLite database and REST API on port 4001",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "pg": "^8.13.3"
+  }
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analytics — Vendor Kitchen</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="topbar-mobile">
+    <button class="mobile-toggle" id="navToggle" aria-label="Open navigation">☰</button>
+    <span class="mobile-title">Analytics</span>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">🍳</div>
+        <div>
+          <div class="brand-name" data-brand-name>Vendor Kitchen</div>
+          <div class="brand-sub" data-brand-tagline>Control center</div>
+        </div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <a href="/"><span class="icon">📊</span>Overview</a>
+        <a href="/menu"><span class="icon">🍽️</span>Menu Manager</a>
+        <a href="/orders"><span class="icon">🔥</span>Kitchen Orders</a>
+        <a href="/analytics" class="active"><span class="icon">📈</span>Analytics</a>
+        <a href="/settings"><span class="icon">⚙️</span>Settings</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="status-line"><span class="pulse"></span><span>System online</span></div>
+        <div class="clock" id="clock">--:--</div>
+        <div class="foot-note" data-api-host>API · localhost:4001</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="content">
+        <div id="errorBanner" class="error-banner"></div>
+
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Insights</div>
+            <h1>Analytics</h1>
+            <p class="subtitle">How your kitchen is performing, all in one place.</p>
+          </div>
+          <div class="head-actions">
+            <span class="chip">📊 All time</span>
+            <button class="btn btn-secondary" type="button" id="refreshBtn">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat revenue"><div class="icon">💰</div><div class="value" id="anaRevenue">$0.00</div><div class="label">Total revenue</div></div>
+          <div class="stat total"><div class="icon">📋</div><div class="value" id="anaOrders">0</div><div class="label">Total orders</div></div>
+          <div class="stat preparing"><div class="icon">🧾</div><div class="value" id="anaAverage">$0.00</div><div class="label">Average order</div></div>
+          <div class="stat ready"><div class="icon">🎯</div><div class="value" id="anaCompletion">0%</div><div class="label">Completion rate</div></div>
+        </div>
+
+        <div class="grid-2">
+          <section class="card">
+            <h2>Order distribution</h2>
+            <p class="hint">Where orders sit in the pipeline.</p>
+            <div class="donut-wrap" style="margin-top:18px">
+              <div class="donut" id="distributionDonut" style="--p1:0%;--p2:0%">
+                <div class="donut-center"><strong id="donutTotal">0</strong><span>orders</span></div>
+              </div>
+              <div class="legend">
+                <div class="legend-item"><i style="background:var(--amber)"></i><span>Pending</span><strong id="legendPending">0</strong></div>
+                <div class="legend-item"><i style="background:var(--blue)"></i><span>Preparing</span><strong id="legendPreparing">0</strong></div>
+                <div class="legend-item"><i style="background:var(--green)"></i><span>Ready</span><strong id="legendReady">0</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Orders · last 7 days</h2>
+            <p class="hint">Daily order volume.</p>
+            <div class="trend" id="trendBars" style="margin-top:18px"></div>
+          </section>
+        </div>
+
+        <div class="grid-2">
+          <section class="card">
+            <h2>Best sellers</h2>
+            <p class="hint">Meals ranked by revenue contributed.</p>
+            <div class="bar-list" id="analyticsTopItems" style="margin-top:20px"></div>
+          </section>
+
+          <section class="card">
+            <h2>Revenue · last 7 days</h2>
+            <p class="hint">Daily takings.</p>
+            <div class="bar-list" id="revenueBars" style="margin-top:20px"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toasts"></div>
+  <script src="/common.js"></script>
+  <script src="/analytics.js"></script>
+</body>
+</html>

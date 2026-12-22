@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview — Vendor Kitchen</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="topbar-mobile">
+    <button class="mobile-toggle" id="navToggle" aria-label="Open navigation">☰</button>
+    <span class="mobile-title">Overview</span>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">🍳</div>
+        <div>
+          <div class="brand-name" data-brand-name>Vendor Kitchen</div>
+          <div class="brand-sub" data-brand-tagline>Control center</div>
+        </div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <a href="/" class="active"><span class="icon">📊</span>Overview</a>
+        <a href="/menu"><span class="icon">🍽️</span>Menu Manager</a>
+        <a href="/orders"><span class="icon">🔥</span>Kitchen Orders</a>
+        <a href="/analytics"><span class="icon">📈</span>Analytics</a>
+        <a href="/settings"><span class="icon">⚙️</span>Settings</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="status-line"><span class="pulse"></span><span>System online</span></div>
+        <div class="clock" id="clock">--:--</div>
+        <div class="foot-note" data-api-host>API · localhost:4001</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="content">
+        <div id="errorBanner" class="error-banner"></div>
+
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Overview</div>
+            <h1>Kitchen at a glance</h1>
+            <p class="subtitle">Today's service, live orders and what's selling.</p>
+          </div>
+          <div class="head-actions">
+            <span class="chip" id="todayChip">📅 Today</span>
+            <a class="btn btn-secondary" href="/menu">＋ Add meal</a>
+            <a class="btn btn-primary" href="/orders">View orders →</a>
+          </div>
+        </div>
+
+        <section class="hero-card">
+          <div class="hero-eyebrow">Revenue today</div>
+          <div class="hero-value" id="heroRevenue">$0.00</div>
+          <div class="hero-sub">Across every order placed in your kitchen today</div>
+          <div class="hero-split">
+            <div><span>Orders today</span><strong id="heroTodayOrders">0</strong></div>
+            <div><span>Avg. order value</span><strong id="heroAverage">$0.00</strong></div>
+            <div><span>Menu live</span><strong id="heroMenuLive">0 / 0</strong></div>
+          </div>
+        </section>
+
+        <div class="stats">
+          <div class="stat pending"><div class="icon">⏳</div><div class="value" id="dashPending">0</div><div class="label">Pending</div><div class="delta">Awaiting the kitchen</div></div>
+          <div class="stat preparing"><div class="icon">🍳</div><div class="value" id="dashPreparing">0</div><div class="label">Preparing</div><div class="delta">On the line</div></div>
+          <div class="stat ready"><div class="icon">✅</div><div class="value" id="dashReady">0</div><div class="label">Ready</div><div class="delta">Waiting for pickup</div></div>
+          <div class="stat total"><div class="icon">📋</div><div class="value" id="dashTotal">0</div><div class="label">Total orders</div><div class="delta">All time</div></div>
+        </div>
+
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-head">
+              <div><h2>Order pipeline</h2><p class="hint">Where every ticket stands right now.</p></div>
+              <a class="link-arrow" href="/orders">Open queue →</a>
+            </div>
+            <div class="pipeline">
+              <div class="pipeline-step pending"><div class="step-count" id="pipePending">0</div><div class="step-name">Pending</div><div class="step-bar"><i id="barPending" style="width:0%"></i></div></div>
+              <div class="pipeline-step preparing"><div class="step-count" id="pipePreparing">0</div><div class="step-name">Preparing</div><div class="step-bar"><i id="barPreparing" style="width:0%"></i></div></div>
+              <div class="pipeline-step ready"><div class="step-count" id="pipeReady">0</div><div class="step-name">Ready</div><div class="step-bar"><i id="barReady" style="width:0%"></i></div></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div><h2>Recent orders</h2><p class="hint">The latest tickets from your customers.</p></div>
+              <a class="link-arrow" href="/orders">See all →</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Order</th><th>Customer</th><th>Item</th><th>Status</th><th>Total</th></tr></thead>
+                <tbody id="recentBody">
+                  <tr><td><div class="skeleton" style="width:70%"></div></td><td><div class="skeleton" style="width:80%"></div></td><td><div class="skeleton" style="width:75%"></div></td><td><div class="skeleton" style="width:70%"></div></td><td><div class="skeleton" style="width:60%"></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-head"><div><h2>Top selling meals</h2><p class="hint">Ranked by revenue.</p></div><a class="link-arrow" href="/analytics">Full report →</a></div>
+          <div class="bar-list" id="topItems"><p class="hint">Loading…</p></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toasts"></div>
+  <script src="/common.js"></script>
+  <script src="/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings — Vendor Kitchen</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="topbar-mobile">
+    <button class="mobile-toggle" id="navToggle" aria-label="Open navigation">☰</button>
+    <span class="mobile-title">Settings</span>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">🍳</div>
+        <div>
+          <div class="brand-name" data-brand-name>Vendor Kitchen</div>
+          <div class="brand-sub" data-brand-tagline>Control center</div>
+        </div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <a href="/"><span class="icon">📊</span>Overview</a>
+        <a href="/menu"><span class="icon">🍽️</span>Menu Manager</a>
+        <a href="/orders"><span class="icon">🔥</span>Kitchen Orders</a>
+        <a href="/analytics"><span class="icon">📈</span>Analytics</a>
+        <a href="/settings" class="active"><span class="icon">⚙️</span>Settings</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="status-line"><span class="pulse"></span><span>System online</span></div>
+        <div class="clock" id="clock">--:--</div>
+        <div class="foot-note" data-api-host>API · localhost:4001</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="content">
+        <div id="errorBanner" class="error-banner"></div>
+
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Preferences</div>
+            <h1>Settings</h1>
+            <p class="subtitle">Personalize your workspace and check the kitchen connection.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <section class="card">
+            <h2>Workspace profile</h2>
+            <p class="hint">Shown in the sidebar on every page. Stored in this browser.</p>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Kitchen name</strong><p>Your brand in the sidebar.</p></div>
+              <div class="setting-control"><input id="brandInput" type="text" maxlength="40" placeholder="Vendor Kitchen"><button class="btn btn-small btn-primary" id="brandSave" type="button" style="margin-left:6px">Save</button></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Tagline</strong><p>A short line under the name.</p></div>
+              <div class="setting-control"><input id="taglineInput" type="text" maxlength="40" placeholder="Control center"><button class="btn btn-small btn-primary" id="taglineSave" type="button" style="margin-left:6px">Save</button></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Appearance</h2>
+            <p class="hint">Choose the look that suits your kitchen.</p>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Theme</strong><p>Light for bright kitchens, dark for night service.</p></div>
+              <div class="setting-control">
+                <div class="theme-switch" id="themeSwitch">
+                  <button type="button" data-theme="light">☀ Light</button>
+                  <button type="button" data-theme="dark">☾ Dark</button>
+                </div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Service hours</strong><p>Displayed for your reference (stored locally).</p></div>
+              <div class="setting-control"><input id="openTime" type="text" placeholder="11:00" style="max-width:90px"><span class="muted">–</span><input id="closeTime" type="text" placeholder="22:00" style="max-width:90px"><button class="btn btn-small btn-primary" id="hoursSave" type="button" style="margin-left:6px">Save</button></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="grid-2">
+          <section class="card">
+            <h2>API connection</h2>
+            <p class="hint">The vendor service that powers every screen.</p>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Status</strong><p id="healthStatus">Checking…</p></div>
+              <button class="btn btn-small btn-secondary" id="testBtn" type="button">Test connection</button>
+            </div>
+            <p class="section-title" style="margin-top:22px">Main endpoints</p>
+            <div class="endpoint-list">
+              <div class="endpoint"><span class="method">GET</span><code>/api/menu</code><span class="muted" style="margin-left:auto">customer app</span></div>
+              <div class="endpoint"><span class="method">POST</span><code>/api/orders</code><span class="muted" style="margin-left:auto">new orders</span></div>
+              <div class="endpoint"><span class="method">PATCH</span><code>/api/orders/:id/status</code></div>
+              <div class="endpoint"><span class="method">GET</span><code>/api/stats</code><span class="muted" style="margin-left:auto">analytics</span></div>
+            </div>
+            <p style="margin:18px 0 0"><a class="btn btn-small btn-secondary" href="/api" target="_blank">Open full API docs ↗</a></p>
+          </section>
+
+          <section class="card">
+            <h2>Data &amp; preferences</h2>
+            <p class="hint">Local settings are kept in your browser; orders and menu items live in SQLite.</p>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Local preferences</strong><p>Reset name, tagline, theme and hours to defaults.</p></div>
+              <button class="btn btn-small btn-danger" id="resetPrefs" type="button">Reset preferences</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Database</strong><p><code>data/vendor.db</code> · created automatically on first run.</p></div>
+              <span class="chip" id="dbChip">SQLite</span>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info"><strong>Customer app</strong><p><code>http://localhost:4002</code> is allowed by CORS.</p></div>
+              <span class="chip"><span class="pulse"></span>Enabled</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toasts"></div>
+  <script src="/common.js"></script>
+  <script src="/settings.js"></script>
+</body>
+</html>
