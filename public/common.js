@@ -7,12 +7,27 @@
 const STAGES = ['Pending', 'Preparing', 'Ready'];
 
 async function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+
+  // Attach the Supabase session token when the auth layer is present.
+  const auth = window.VKAuth;
+  if (auth) {
+    await auth.ready;
+    const token = await auth.accessToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+
   const res = await fetch(path, {
     ...options,
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    headers,
   });
   let data = null;
   try { data = await res.json(); } catch { /* empty response */ }
+
+  if (res.status === 401) {
+    if (auth) auth.handleUnauthorized();
+    throw new Error('Please sign in to continue');
+  }
   if (!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
   return data;
 }

@@ -30,6 +30,101 @@ for (const origin of (process.env.ALLOWED_ORIGINS || '').split(',')) {
   if (trimmed) allowedOrigins.add(trimmed);
 }
 
+// --- Supabase Auth (email/password + Google) -------------------------------
+// Keys come from the environment: .env.local for local runs, Vercel project
+// env vars in production. Only SUPABASE_* and VENDOR_* values are picked up
+// from .env.local so the database choice (SQLite vs Postgres) is unchanged.
+(function loadAuthEnv() {
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, '.env.local'), 'utf8');
+    for (const line of raw.split(/\r?\n/)) {
+      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+      if (!match) continue;
+      const key = match[1];
+      if (!/^(SUPABASE_|VENDOR_)/.test(key) || process.env[key]) continue;
+      let value = match[2].trim();
+      if ((value.startsWith('"') && value.endsWith('"')) ||
+          (value.startsWith("'") && value.endsWith("'"))) {
+        value = value.slice(1, -1);
+      }
+      process.env[key] = value;
+    }
+  } catch {
+    // No .env.local — on Vercel the values are injected directly.
+  }
+})();
+
+const SUPABASE_URL = process.env.SUPABASE_URL || '';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
+const VENDOR_EMAIL = (process.env.VENDOR_EMAIL || 'israelsimiloluwa70@gmail.com').toLowerCase();
+const AUTH_CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+// Validates a bearer token against Supabase's /auth/v1/user endpoint.
+// Results are cached for 60s so polling pages don't hammer Supabase.
+const tokenCache = new Map();
+
+async function verifySupabaseToken(token) {
+  const cached = tokenCache.get(token);
+  if (cached && cached.expires > Date.now()) return cached.user;
+
+  let res;
+  try {
+    res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_ANON_KEY },
+    });
+  } catch {
+    throw new HttpError(503, 'Could not verify your session right now');
+  }
+
+  if (res.status === 401 || res.status === 403) {
+    tokenCache.delete(token);
+    return null;
+  }
+  if (!res.ok) throw new HttpError(503, 'Could not verify your session right now');
+
+  const user = await res.json();
+  tokenCache.set(token, { user, expires: Date.now() + 60_000 });
+  if (tokenCache.size > 500) tokenCache.clear();
+  return user;
+}
+
+// Gate for the endpoints this website calls. When Supabase keys are absent
+// the API stays open (development mode); once configured it fails closed.
+async function requireVendorAuth(req) {
+  if (!AUTH_CONFIGURED) return;
+
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token) throw new HttpError(401, 'Sign in required');
+
+  const user = await verifySupabaseToken(token);
+  if (!user) throw new HttpError(401, 'Session expired — sign in again');
+  if (String(user.email || '').toLowerCase() !== VENDOR_EMAIL) {
+    throw new HttpError(403, 'This account is not authorized for Vendor Kitchen');
+  }
+}
+
+// Which external OAuth providers are enabled in Supabase (cached 5 min).
+let googleProbe = { value: false, expires: 0 };
+async function googleEnabled() {
+  if (!AUTH_CONFIGURED) return false;
+  if (googleProbe.expires > Date.now()) return googleProbe.value;
+  let value = false;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: SUPABASE_ANON_KEY },
+    });
+    if (res.ok) {
+      const settings = await res.json();
+      value = Boolean(settings.external && settings.external.google);
+    }
+  } catch {
+    value = false;
+  }
+  googleProbe = { value, expires: Date.now() + 5 * 60_000 };
+  return value;
+}
+
 // --- Helpers ---------------------------------------------------------------
 
 class HttpError extends Error {
@@ -54,7 +149,7 @@ function applyCors(req, res) {
   res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Max-Age', '86400');
 }
 
@@ -142,6 +237,8 @@ function serveStatic(pathname, res) {
     '/orders': 'orders.html',
     '/analytics': 'analytics.html',
     '/settings': 'settings.html',
+    '/login': 'login.html',
+    '/reset-password': 'reset-password.html',
   }[pathname];
   const relative = routeFile || pathname.replace(/^\/+/, '');
   const filePath = path.resolve(PUBLIC_DIR, relative);
@@ -173,21 +270,25 @@ const API_DOCS = {
   baseUrl: BASE_URL,
   database: process.env.DATABASE_URL ? 'hosted Postgres' : 'local SQLite',
   allowedCorsOrigin: 'http://localhost:4002',
+  auth: AUTH_CONFIGURED
+    ? 'Endpoints marked "session required" need Authorization: Bearer <supabase access token> from the vendor sign-in.'
+    : 'Auth is not configured yet (SUPABASE_URL / SUPABASE_ANON_KEY missing) — all endpoints are open.',
   endpoints: [
     { method: 'GET', path: '/api', description: 'This documentation.' },
     { method: 'GET', path: '/api/health', description: 'Health check.' },
-    { method: 'GET', path: '/api/stats', description: 'Orders, revenue, menu counts, top items and 7-day trend.' },
+    { method: 'GET', path: '/api/auth/config', description: 'Supabase Auth settings for the browser (public).' },
+    { method: 'GET', path: '/api/stats', auth: 'session required', description: 'Orders, revenue, menu counts, top items and 7-day trend.' },
     { method: 'GET', path: '/api/menu', description: 'List AVAILABLE menu items (for the customer app).' },
-    { method: 'GET', path: '/api/menu/all', description: 'List ALL menu items (for the vendor manager).' },
+    { method: 'GET', path: '/api/menu/all', auth: 'session required', description: 'List ALL menu items (for the vendor manager).' },
     { method: 'GET', path: '/api/menu/:id', description: 'Get one menu item.' },
-    { method: 'POST', path: '/api/menu', body: '{ name, price, is_available? }', description: 'Add a new meal.' },
-    { method: 'PATCH', path: '/api/menu/:id', body: '{ name?, price?, is_available? }', description: 'Edit a meal.' },
-    { method: 'DELETE', path: '/api/menu/:id', description: 'Remove a meal.' },
-    { method: 'PATCH', path: '/api/menu/:id/available', body: '{ is_available: boolean }', description: 'Toggle a meal availability.' },
+    { method: 'POST', path: '/api/menu', auth: 'session required', body: '{ name, price, is_available? }', description: 'Add a new meal.' },
+    { method: 'PATCH', path: '/api/menu/:id', auth: 'session required', body: '{ name?, price?, is_available? }', description: 'Edit a meal.' },
+    { method: 'DELETE', path: '/api/menu/:id', auth: 'session required', description: 'Remove a meal.' },
+    { method: 'PATCH', path: '/api/menu/:id/available', auth: 'session required', body: '{ is_available: boolean }', description: 'Toggle a meal availability.' },
     { method: 'POST', path: '/api/orders', body: '{ customer_name, item_id, item_name, quantity?, total_price? }', description: 'Create an order; returns it with its id and status "Pending".' },
-    { method: 'GET', path: '/api/orders', description: 'List all orders (newest first).' },
+    { method: 'GET', path: '/api/orders', auth: 'session required', description: 'List all orders (newest first).' },
     { method: 'GET', path: '/api/orders/:id', description: 'Get a single order.' },
-    { method: 'PATCH', path: '/api/orders/:id/status', body: '{ status: "Pending" | "Preparing" | "Ready" }', description: 'Update an order status.' },
+    { method: 'PATCH', path: '/api/orders/:id/status', auth: 'session required', body: '{ status: "Pending" | "Preparing" | "Ready" }', description: 'Update an order status.' },
   ],
 };
 
@@ -218,7 +319,21 @@ async function handler(req, res) {
       return;
     }
 
+    // Public: tells the browser how to reach Supabase Auth. The anon key is
+    // designed to be shipped to browsers; the vendor email is not a secret.
+    if (p === '/api/auth/config' && method === 'GET') {
+      sendJson(res, 200, {
+        configured: AUTH_CONFIGURED,
+        supabaseUrl: SUPABASE_URL || null,
+        anonKey: SUPABASE_ANON_KEY || null,
+        vendorEmail: VENDOR_EMAIL,
+        googleEnabled: await googleEnabled(),
+      });
+      return;
+    }
+
     if (p === '/api/stats' && method === 'GET') {
+      await requireVendorAuth(req);
       sendJson(res, 200, await db.getStats());
       return;
     }
@@ -230,11 +345,13 @@ async function handler(req, res) {
     }
 
     if (p === '/api/menu/all' && method === 'GET') {
+      await requireVendorAuth(req);
       sendJson(res, 200, await db.listAllMenu());
       return;
     }
 
     if (p === '/api/menu' && method === 'POST') {
+      await requireVendorAuth(req);
       const body = await readJson(req);
       const name = toText(body.name, 'name');
       const price = toNumber(body.price, 'price', { min: 0 });
@@ -245,6 +362,7 @@ async function handler(req, res) {
 
     const availabilityMatch = p.match(/^\/api\/menu\/(\d+)\/available$/);
     if (availabilityMatch && method === 'PATCH') {
+      await requireVendorAuth(req);
       const id = parseId(availabilityMatch[1]);
       if (!await db.getMenuItem(id)) throw new HttpError(404, 'Menu item not found');
       const body = await readJson(req);
@@ -264,6 +382,7 @@ async function handler(req, res) {
     }
 
     if (menuIdMatch && method === 'PATCH') {
+      await requireVendorAuth(req);
       const id = parseId(menuIdMatch[1]);
       const current = await db.getMenuItem(id);
       if (!current) throw new HttpError(404, 'Menu item not found');
@@ -279,6 +398,7 @@ async function handler(req, res) {
     }
 
     if (menuIdMatch && method === 'DELETE') {
+      await requireVendorAuth(req);
       const id = parseId(menuIdMatch[1]);
       if (!await db.deleteMenuItem(id)) throw new HttpError(404, 'Menu item not found');
       sendJson(res, 200, { deleted: true, id });
@@ -313,12 +433,14 @@ async function handler(req, res) {
     }
 
     if (p === '/api/orders' && method === 'GET') {
+      await requireVendorAuth(req);
       sendJson(res, 200, await db.listOrders());
       return;
     }
 
     const statusMatch = p.match(/^\/api\/orders\/(\d+)\/status$/);
     if (statusMatch && method === 'PATCH') {
+      await requireVendorAuth(req);
       const id = parseId(statusMatch[1]);
       const body = await readJson(req);
       if (!VALID_STATUSES.includes(body.status)) {

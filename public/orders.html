@@ -6,6 +6,8 @@
   <title>Kitchen Orders — Vendor Kitchen</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/auth.css">
+  <script>var t=localStorage.getItem('vk.theme');if(t==='dark')document.documentElement.dataset.theme='dark';document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending')},10000);</script>
 </head>
 <body>
   <div class="topbar-mobile">
@@ -118,6 +120,8 @@
   </div>
 
   <div id="toasts"></div>
+  <script src="/supabase.js"></script>
+  <script src="/auth.js"></script>
   <script src="/common.js"></script>
   <script src="/orders.js"></script>
 </body>

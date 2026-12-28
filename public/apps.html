@@ -484,6 +484,7 @@ tbody tr.clickable:hover { background:var(--surface-2); }
 
 <div id="toasts"></div>
 
+<script src="/supabase.js"></script>
 <script>
 'use strict';
 
@@ -496,13 +497,49 @@ const API_BASE = (location.protocol.startsWith('http') && location.port === '400
   ? ''
   : 'http://localhost:4001';
 
+/* The kitchen pane calls vendor-only endpoints, so attach the Supabase
+   session token when the visitor has signed in on the main site (same
+   browser, same origin). Customer endpoints stay open either way. */
+let authClient = null;
+let authClientReady = null;
+function getAuthClient() {
+  if (!authClientReady) {
+    authClientReady = (async () => {
+      try {
+        const res = await fetch(API_BASE + '/api/auth/config');
+        const cfg = await res.json();
+        if (cfg.configured && window.supabase) {
+          authClient = window.supabase.createClient(cfg.supabaseUrl, cfg.anonKey, {
+            auth: { persistSession: true, autoRefreshToken: true },
+          });
+        }
+      } catch { /* auth not available — open endpoints still work */ }
+      return authClient;
+    })();
+  }
+  return authClientReady;
+}
+
 async function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+
+  const client = await getAuthClient();
+  if (client) {
+    try {
+      const { data } = await client.auth.getSession();
+      if (data.session) headers.Authorization = 'Bearer ' + data.session.access_token;
+    } catch { /* no session */ }
+  }
+
   const res = await fetch(API_BASE + path, {
     ...options,
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    headers,
   });
   let data = null;
   try { data = await res.json(); } catch { /* empty response */ }
+  if (res.status === 401) {
+    throw new Error('Kitchen controls need sign-in — open the main site and sign in first.');
+  }
   if (!res.ok) throw new Error((data && data.error) || 'Request failed (' + res.status + ')');
   return data;
 }
