@@ -18,7 +18,10 @@ async function api(path, options = {}) {
 }
 
 function formatMoney(value) {
-  return '$' + Number(value || 0).toFixed(2);
+  return '₦' + Number(value || 0).toLocaleString('en-NG', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 function formatTime(value) {

@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer &amp; Kitchen Apps — Vendor Kitchen</title>
+<style>
+/* ============================================================
+   1. DESIGN SYSTEM
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --bg:#f6f2ec; --surface:#fff; --surface-2:#fbf8f4; --surface-3:#f2ece5;
+  --ink:#2b2521; --ink-2:#5b514a; --muted:#938980;
+  --line:#eae2d9; --line-strong:#d8cec3;
+  --accent:#c4501a; --accent-dark:#a83f13; --accent-soft:#fdf0e8;
+  --green:#2f7d5d; --green-soft:#e7f4ed;
+  --blue:#3b6ea5;  --blue-soft:#e8f0f8;
+  --amber:#b7781f; --amber-soft:#fbf1df;
+  --red:#b93b2b;   --red-soft:#fbeceb;
+  --shadow-sm:0 1px 3px rgba(43,37,33,.06);
+  --shadow:0 6px 24px rgba(43,37,33,.07);
+  --shadow-lg:0 22px 50px rgba(43,37,33,.16);
+  --radius:16px; --radius-sm:10px;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#171412; --surface:#211d1a; --surface-2:#28231f; --surface-3:#322c27;
+  --ink:#f5efe8; --ink-2:#c9bfb5; --muted:#9a8f85;
+  --line:#3a332d; --line-strong:#4d443a;
+  --accent:#f0783d; --accent-dark:#d85f27; --accent-soft:#3a2418;
+  --green:#5fd0a0; --green-soft:#1d3328;
+  --blue:#7db2ea;  --blue-soft:#1c2b3b;
+  --amber:#f0bd69; --amber-soft:#3a2e19;
+  --red:#f08b7d;   --red-soft:#3b201d;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.3);
+  --shadow:0 6px 24px rgba(0,0,0,.35);
+  --shadow-lg:0 22px 50px rgba(0,0,0,.55);
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--ink);
+  font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3 { margin:0; letter-spacing:-.02em; }
+h1 { font-size:30px; font-weight:800; }
+h2 { font-size:17px; font-weight:750; }
+p  { margin:0; }
+button,input,select { font:inherit; color:inherit; }
+
+/* ---------- App bar ---------- */
+.appbar {
+  position:sticky; top:0; z-index:40;
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  padding:12px 22px; background:var(--surface);
+  border-bottom:1px solid var(--line); box-shadow:var(--shadow-sm);
+}
+.brand { display:flex; align-items:center; gap:10px; font-weight:800; }
+.brand-mark {
+  width:32px; height:32px; display:grid; place-items:center; border-radius:9px;
+  background:var(--accent); color:#fff; font-size:16px;
+}
+.brand small { display:block; font-weight:500; font-size:11px; color:var(--muted); }
+.switcher {
+  display:flex; gap:4px; padding:4px; margin-left:auto;
+  background:var(--surface-3); border-radius:999px; border:1px solid var(--line);
+}
+.switcher button {
+  border:0; background:transparent; color:var(--ink-2); cursor:pointer;
+  padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700;
+  display:flex; align-items:center; gap:7px; transition:.15s;
+}
+.switcher button.active { background:var(--surface); color:var(--ink); box-shadow:var(--shadow-sm); }
+.pill {
+  display:inline-flex; align-items:center; gap:7px; padding:6px 12px;
+  border:1px solid var(--line); border-radius:999px;
+  background:var(--surface-2); font-size:11.5px; font-weight:700; color:var(--ink-2);
+}
+.pill .dot { width:7px; height:7px; border-radius:50%; background:var(--green); }
+.pill.down .dot { background:var(--red); }
+.pill.paused .dot { background:var(--amber); }
+
+/* ---------- Layout ---------- */
+.wrap { max-width:1180px; margin:0 auto; padding:28px 22px 60px; }
+.hero { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:22px; }
+.eyebrow { font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); }
+.sub { color:var(--muted); font-size:13.5px; margin-top:5px; }
+.actions { display:flex; gap:9px; flex-wrap:wrap; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  border-radius:10px; padding:10px 16px; font-size:13.5px; font-weight:700;
+  cursor:pointer; transition:.15s; display:inline-flex; align-items:center; gap:7px;
+}
+.btn:hover { border-color:var(--line-strong); background:var(--surface-2); }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn-primary:hover { background:var(--accent-dark); border-color:var(--accent-dark); }
+.btn-green { background:var(--green); border-color:var(--green); color:#fff; }
+.btn-green:hover { filter:brightness(.93); }
+.btn-blue { background:var(--blue); border-color:var(--blue); color:#fff; }
+.btn-blue:hover { filter:brightness(.93); }
+.btn-danger { background:var(--red); border-color:var(--red); color:#fff; }
+.btn-small { padding:6px 11px; font-size:11.5px; border-radius:8px; }
+.btn-done { background:var(--green-soft); color:var(--green); box-shadow:none; cursor:default; }
+.icon-btn {
+  width:30px; height:30px; display:inline-grid; place-items:center;
+  border:1px solid var(--line); border-radius:8px; background:var(--surface);
+  color:var(--ink-2); cursor:pointer; font-size:14px; transition:.14s;
+}
+.icon-btn:hover { background:var(--surface-3); color:var(--ink); }
+
+/* ---------- Cards ---------- */
+.card {
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius); padding:20px; box-shadow:var(--shadow-sm); margin-bottom:18px;
+}
+.card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:14px; flex-wrap:wrap; }
+.hint { color:var(--muted); font-size:12.5px; }
+.grid { display:grid; gap:16px; }
+.grid-2 { grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+.grid-3 { grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); }
+
+/* ---------- Stats ---------- */
+.stats { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); margin-bottom:18px; }
+.stat {
+  background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  padding:15px 16px; box-shadow:var(--shadow-sm);
+}
+.stat .ico { font-size:17px; }
+.stat .value { font-size:27px; font-weight:800; margin-top:8px; letter-spacing:-.03em; }
+.stat .label { font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+.stat.pending  { border-left:3px solid var(--amber); }
+.stat.preparing{ border-left:3px solid var(--blue); }
+.stat.ready    { border-left:3px solid var(--green); }
+.stat.revenue  { border-left:3px solid var(--accent); }
+
+/* ---------- Forms ---------- */
+.form-row { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin-top:14px; }
+.field { flex:1 1 190px; display:flex; flex-direction:column; gap:6px; }
+.field label { font-size:11.5px; font-weight:750; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+.field input, .field select {
+  border:1px solid var(--line); background:var(--surface-2); border-radius:10px;
+  padding:10px 12px; font-size:14px; outline:none; transition:.15s; width:100%;
+}
+.field input:focus, .field select:focus { border-color:var(--accent); background:var(--surface); box-shadow:0 0 0 3px var(--accent-soft); }
+.money { display:flex; align-items:center; border:1px solid var(--line); background:var(--surface-2); border-radius:10px; overflow:hidden; }
+.money span { padding:0 4px 0 12px; color:var(--muted); font-weight:700; }
+.money input { border:0; background:transparent; box-shadow:none !important; }
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13.5px; }
+th {
+  text-align:left; font-size:10.5px; font-weight:800; text-transform:uppercase;
+  letter-spacing:.07em; color:var(--muted); padding:9px 11px; border-bottom:1px solid var(--line);
+}
+td { padding:12px 11px; border-bottom:1px solid var(--line); vertical-align:middle; }
+tbody tr:last-child td { border-bottom:0; }
+tbody tr.clickable { cursor:pointer; }
+tbody tr.clickable:hover { background:var(--surface-2); }
+.num { text-align:right; font-variant-numeric:tabular-nums; }
+.price { font-weight:750; }
+.muted { color:var(--muted); }
+.nowrap { white-space:nowrap; }
+.meal { display:flex; align-items:center; gap:10px; }
+.meal-avatar {
+  width:32px; height:32px; border-radius:9px; display:grid; place-items:center;
+  background:var(--accent-soft); color:var(--accent); font-weight:800; font-size:14px; flex:none;
+}
+.meal-name { font-weight:650; }
+.id-text { font-size:11px; color:var(--muted); }
+
+/* ---------- Badges ---------- */
+.status-badge {
+  display:inline-block; padding:4px 10px; border-radius:999px;
+  font-size:11px; font-weight:800; letter-spacing:.03em;
+}
+.status-badge.pending   { background:var(--amber-soft); color:var(--amber); }
+.status-badge.preparing { background:var(--blue-soft);  color:var(--blue); }
+.status-badge.ready     { background:var(--green-soft); color:var(--green); }
+.avail-pill { font-size:11px; font-weight:750; padding:4px 10px; border-radius:999px; }
+.avail-pill.on  { background:var(--green-soft); color:var(--green); }
+.avail-pill.off { background:var(--surface-3);  color:var(--muted); }
+
+/* ---------- Status control (the 3 buttons) ---------- */
+.status-control { display:inline-flex; gap:5px; flex-wrap:wrap; }
+.status-option {
+  border:1px solid var(--line); background:var(--surface); color:var(--ink-2);
+  border-radius:8px; padding:5px 10px; font-size:11px; font-weight:750;
+  cursor:pointer; transition:.14s;
+}
+.status-option:hover { border-color:var(--line-strong); }
+.status-option.active { cursor:default; }
+.status-option.active[data-status="Pending"]   { background:var(--amber-soft); border-color:var(--amber); color:var(--amber); }
+.status-option.active[data-status="Preparing"] { background:var(--blue-soft);  border-color:var(--blue);  color:var(--blue); }
+.status-option.active[data-status="Ready"]     { background:var(--green-soft); border-color:var(--green); color:var(--green); }
+.status-option:disabled { opacity:1; }
+.row-actions { display:flex; gap:7px; align-items:center; justify-content:flex-end; flex-wrap:wrap; }
+
+/* ---------- Progress dots ---------- */
+.dots { display:flex; gap:3px; margin-top:6px; }
+.dots i { width:14px; height:3px; border-radius:2px; background:var(--line-strong); }
+.dots i.done { background:var(--green); }
+.dots i.current { background:var(--accent); }
+
+/* ---------- Customer meal cards ---------- */
+.meal-card {
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px; box-shadow:var(--shadow-sm); display:flex; flex-direction:column; gap:12px;
+  transition:.16s;
+}
+.meal-card:hover { box-shadow:var(--shadow); transform:translateY(-2px); }
+.meal-card .top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.meal-card .price { font-size:19px; font-weight:800; color:var(--accent); }
+.qty { display:flex; align-items:center; gap:8px; }
+.qty button {
+  width:30px; height:30px; border-radius:8px; border:1px solid var(--line);
+  background:var(--surface-2); cursor:pointer; font-weight:800;
+}
+.qty button:hover { background:var(--surface-3); }
+.qty input { width:48px; text-align:center; border:1px solid var(--line); border-radius:8px; padding:6px; background:var(--surface-2); }
+
+/* ---------- Order tracking card ---------- */
+.track { display:flex; flex-direction:column; gap:14px; }
+.track-row {
+  display:flex; align-items:center; gap:14px; padding:14px 16px;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:12px;
+}
+.track-row .meta { flex:1; min-width:0; }
+.track-row .meta strong { display:block; font-size:14px; }
+.track-row .meta span { font-size:12px; color:var(--muted); }
+.timeline { display:flex; gap:0; margin-top:4px; }
+.timeline .step { flex:1; text-align:center; position:relative; padding-top:22px; font-size:11px; font-weight:750; color:var(--muted); }
+.timeline .step::before {
+  content:""; position:absolute; top:6px; left:50%; transform:translateX(-50%);
+  width:13px; height:13px; border-radius:50%; background:var(--surface);
+  border:2px solid var(--line-strong); z-index:1;
+}
+.timeline .step::after {
+  content:""; position:absolute; top:12px; left:-50%; width:100%; height:2px; background:var(--line-strong);
+}
+.timeline .step:first-child::after { display:none; }
+.timeline .step.done, .timeline .step.current { color:var(--ink); }
+.timeline .step.done::before, .timeline .step.current::before { background:var(--green); border-color:var(--green); }
+.timeline .step.done::after, .timeline .step.current::after { background:var(--green); }
+.timeline .step.current::before { background:var(--accent); border-color:var(--accent); }
+
+/* ---------- Misc ---------- */
+.toolbar { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:14px; }
+.search { flex:1 1 220px; }
+.search input {
+  width:100%; border:1px solid var(--line); background:var(--surface-2);
+  border-radius:10px; padding:9px 12px; outline:none; font-size:13.5px;
+}
+.search input:focus { border-color:var(--accent); background:var(--surface); }
+.chips { display:flex; gap:6px; flex-wrap:wrap; }
+.chip {
+  border:1px solid var(--line); background:var(--surface); color:var(--ink-2);
+  border-radius:999px; padding:6px 13px; font-size:11.5px; font-weight:750; cursor:pointer;
+}
+.chip.active { background:var(--ink); border-color:var(--ink); color:var(--surface); }
+.empty { text-align:center; padding:34px 16px; color:var(--muted); font-size:13.5px; }
+.empty .ico { display:block; font-size:26px; margin-bottom:8px; }
+.error-bar {
+  background:var(--red-soft); color:var(--red); border:1px solid var(--red);
+  border-radius:10px; padding:10px 14px; font-size:13px; font-weight:650; margin-bottom:14px;
+}
+.section-title { font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+
+/* ---------- Toasts ---------- */
+#toasts { position:fixed; right:20px; bottom:20px; display:flex; flex-direction:column; gap:9px; z-index:90; }
+.toast {
+  background:var(--ink); color:var(--surface); padding:11px 16px; border-radius:10px;
+  font-size:13px; font-weight:650; box-shadow:var(--shadow-lg); animation:slide .22s ease;
+  max-width:330px;
+}
+.toast.error { background:var(--red); color:#fff; }
+@keyframes slide { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+/* ---------- Footer ---------- */
+.foot { text-align:center; color:var(--muted); font-size:12px; padding:26px 0 0; }
+.foot code { background:var(--surface-3); padding:2px 6px; border-radius:5px; }
+
+@media (max-width:640px) {
+  h1 { font-size:23px; }
+  .appbar { padding:10px 14px; gap:10px; }
+  .switcher { margin-left:0; order:3; width:100%; }
+  .switcher button { flex:1; justify-content:center; }
+  .wrap { padding:20px 14px 46px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     APP BAR — switch between the two apps
+     ============================================================ -->
+<header class="appbar">
+  <div class="brand">
+    <div class="brand-mark">🍳</div>
+    <div>Vendor Kitchen<small>Customer &amp; Kitchen apps</small></div>
+  </div>
+
+  <div class="switcher" role="tablist" aria-label="Choose app">
+    <button type="button" class="active" data-app="customer" role="tab" aria-selected="true">🛒 Customer App</button>
+    <button type="button" data-app="kitchen" role="tab" aria-selected="false">👨‍🍳 Kitchen App</button>
+  </div>
+
+  <span class="pill" id="apiPill"><span class="dot"></span><span id="apiText">API · checking…</span></span>
+  <button class="icon-btn" type="button" id="themeBtn" title="Toggle theme">☾</button>
+</header>
+
+<div class="wrap">
+
+  <!-- ========================================================
+       CUSTOMER APP  (Developer 2 — runs on :4002)
+       ======================================================== -->
+  <main id="customerView">
+
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Order food</div>
+        <h1>What are you eating?</h1>
+        <p class="sub">Pick a meal, place your order, then watch it move through the kitchen.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="cRefresh">↻ Refresh menu</button>
+        <button class="btn btn-primary" type="button" id="scrollToTrack">📍 My order</button>
+      </div>
+    </div>
+
+    <div id="cError"></div>
+
+    <section class="card" id="orderFormCard">
+      <div class="card-head">
+        <div>
+          <h2>Place an order</h2>
+          <p class="hint">Your name and the meal you want.</p>
+        </div>
+      </div>
+      <form id="orderForm" class="form-row">
+        <div class="field">
+          <label for="cName">Your name</label>
+          <input id="cName" type="text" placeholder="e.g. Alice" maxlength="60" required>
+        </div>
+        <div class="field">
+          <label for="cMeal">Meal</label>
+          <select id="cMeal" required><option value="">Loading menu…</option></select>
+        </div>
+        <div class="field" style="flex:0 1 140px">
+          <label for="cQty">Quantity</label>
+          <input id="cQty" type="number" min="1" step="1" value="1" required>
+        </div>
+        <button class="btn btn-primary" type="submit" id="cSubmit">🛒 Place order</button>
+      </form>
+      <p class="hint" id="cTotal" style="margin-top:10px"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Menu</h2>
+          <p class="hint">Only meals the kitchen has marked available.</p>
+        </div>
+        <span class="pill"><span class="dot"></span>Live · refreshes every 15s</span>
+      </div>
+      <div class="grid grid-3" id="mealGrid"></div>
+    </section>
+
+    <section class="card" id="trackCard">
+      <div class="card-head">
+        <div>
+          <h2>My orders</h2>
+          <p class="hint">Status updates live — polling every 5 seconds.</p>
+        </div>
+        <button class="btn btn-small" type="button" id="cClear">Clear history</button>
+      </div>
+      <div class="track" id="trackList"></div>
+    </section>
+  </main>
+
+  <!-- ========================================================
+       KITCHEN APP  (Developer 1 — runs on :4001)
+       ======================================================== -->
+  <main id="kitchenView" hidden>
+
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Kitchen dashboard</div>
+        <h1>Kitchen at a glance</h1>
+        <p class="sub">Incoming tickets, status controls and your menu.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="kRefresh">↻ Refresh now</button>
+        <button class="btn btn-primary" type="button" id="kAddJump">＋ Add meal</button>
+      </div>
+    </div>
+
+    <div id="kError"></div>
+
+    <div class="stats">
+      <div class="stat pending"><div class="ico">⏳</div><div class="value" id="sPending">0</div><div class="label">Pending</div></div>
+      <div class="stat preparing"><div class="ico">🍳</div><div class="value" id="sPreparing">0</div><div class="label">Preparing</div></div>
+      <div class="stat ready"><div class="ico">✅</div><div class="value" id="sReady">0</div><div class="label">Ready</div></div>
+      <div class="stat revenue"><div class="ico">💰</div><div class="value" id="sRevenue">₦0.00</div><div class="label">Revenue</div></div>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Order queue</h2>
+          <p class="hint">Use the buttons to move a ticket: Pending → Preparing → Ready.</p>
+        </div>
+        <span class="pill" id="livePill"><span class="dot"></span><span id="liveText">Live · auto-refresh</span></span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search"><input id="kSearch" type="search" placeholder="Search customer, meal or #id…"></div>
+        <div class="chips" id="kChips">
+          <button class="chip active" type="button" data-filter="all">All</button>
+          <button class="chip" type="button" data-filter="Pending">Pending</button>
+          <button class="chip" type="button" data-filter="Preparing">Preparing</button>
+          <button class="chip" type="button" data-filter="Ready">Ready</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th><th>Customer</th><th>Meal</th><th class="num">Qty</th>
+              <th class="num">Total</th><th>Status</th><th>Placed</th><th style="text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="kOrders"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="addCard">
+      <div class="card-head">
+        <div>
+          <h2>Add a meal</h2>
+          <p class="hint">Appears in the customer app as soon as it is saved.</p>
+        </div>
+      </div>
+      <form id="mealForm" class="form-row">
+        <div class="field">
+          <label for="kMealName">Meal name</label>
+          <input id="kMealName" type="text" placeholder="e.g. Chicken Curry" maxlength="120" required>
+        </div>
+        <div class="field" style="flex:0 1 170px">
+          <label for="kMealPrice">Price</label>
+          <div class="money"><span>₦</span><input id="kMealPrice" type="number" min="0" step="0.01" placeholder="0.00" required></div>
+        </div>
+        <button class="btn btn-primary" type="submit">＋ Add meal</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Menu manager</h2>
+          <p class="hint">Toggle a meal off to hide it from customers.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Meal</th><th class="num">Price</th><th>Availability</th><th style="text-align:right">Actions</th></tr></thead>
+          <tbody id="kMenu"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">
+    API base <code id="footBase">/</code> · CORS allows <code>http://localhost:4002</code><br>
+    Customer app = Developer 2 · Kitchen app = Developer 1
+  </p>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   1. API HELPER  — every fetch in both apps goes through here
+   ============================================================ */
+
+// Same origin when served by the kitchen server, otherwise hit :4001 directly.
+const API_BASE = (location.protocol.startsWith('http') && location.port === '4001')
+  ? ''
+  : 'http://localhost:4001';
+
+async function api(path, options = {}) {
+  const res = await fetch(API_BASE + path, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+  });
+  let data = null;
+  try { data = await res.json(); } catch { /* empty response */ }
+  if (!res.ok) throw new Error((data && data.error) || 'Request failed (' + res.status + ')');
+  return data;
+}
+
+const STAGES = ['Pending', 'Preparing', 'Ready'];
+const NEXT_STATUS = { Pending: 'Preparing', Preparing: 'Ready' };
+
+/* ---------- tiny helpers ---------- */
+const $ = (id) => document.getElementById(id);
+const money = (n) => '₦' + Number(n || 0).toLocaleString('en-NG', {
+  minimumFractionDigits: 2, maximumFractionDigits: 2,
+});
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+  ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+function fmtTime(value) {
+  if (!value) return '—';
+  const d = new Date(String(value).replace(' ', 'T') + 'Z');
+  return isNaN(d) ? String(value)
+    : d.toLocaleString(undefined, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+function toast(message, kind) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind === 'error' ? ' error' : '');
+  el.textContent = message;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function showError(id, message) {
+  $(id).innerHTML = message
+    ? '<div class="error-bar">⚠ ' + esc(message) + '</div>' : '';
+}
+
+function statusBadge(status) {
+  return '<span class="status-badge ' + String(status).toLowerCase() + '">' + esc(status) + '</span>';
+}
+
+function dots(status) {
+  const i = STAGES.indexOf(status);
+  return '<div class="dots">' + STAGES.map((_, n) =>
+    '<i class="' + (n < i ? 'done' : n === i ? 'current' : '') + '"></i>').join('') + '</div>';
+}
+
+/** The three explicit status buttons — the core kitchen control. */
+function statusControl(order) {
+  return '<div class="status-control">' + STAGES.map((stage) => {
+    const active = order.status === stage;
+    return '<button type="button" class="status-option' + (active ? ' active' : '') + '"' +
+      ' data-status="' + stage + '" data-id="' + order.id + '"' +
+      (active ? ' disabled' : '') + '>' + stage + '</button>';
+  }).join('') + '</div>';
+}
+
+/** One-step shortcut button. */
+function nextButton(order) {
+  if (order.status === 'Ready') return '<span class="btn btn-small btn-done">✓ Completed</span>';
+  const next = NEXT_STATUS[order.status];
+  const cls = order.status === 'Pending' ? 'btn-blue' : 'btn-green';
+  const label = order.status === 'Pending' ? 'Start preparing' : 'Mark ready';
+  return '<button type="button" class="btn btn-small ' + cls + '" data-next="' + order.id + '">' + label + '</button>';
+}
+
+/* ============================================================
+   2. CUSTOMER APP  (Developer 2)
+   ============================================================ */
+
+const CUSTOMER_KEY = 'vk.customer.orders';
+let customerMenu = [];
+let myOrderIds = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || '[]');
+
+/* ---- fetch the menu ---- */
+async function loadCustomerMenu() {
+  try {
+    customerMenu = await api('/api/menu');           // available meals only
+    showError('cError', '');
+    renderMealSelect();
+    renderMealGrid();
+    updateTotal();
+    pingApi(true);
+  } catch (err) {
+    showError('cError', 'Could not load the menu: ' + err.message);
+    pingApi(false);
+  }
+}
+
+function renderMealSelect() {
+  const sel = $('cMeal');
+  const current = sel.value;
+  if (!customerMenu.length) {
+    sel.innerHTML = '<option value="">No meals available</option>';
+    return;
+  }
+  sel.innerHTML = customerMenu.map((m) =>
+    '<option value="' + m.id + '">' + esc(m.name) + ' — ' + money(m.price) + '</option>'
+  ).join('');
+  if ([...sel.options].some((o) => o.value === current)) sel.value = current;
+}
+
+function updateTotal() {
+  const item = customerMenu.find((m) => String(m.id) === $('cMeal').value);
+  const qty = Math.max(1, Number($('cQty').value) || 1);
+  $('cTotal').textContent = item
+    ? 'Total: ' + money(item.price * qty) + '  (' + money(item.price) + ' × ' + qty + ')'
+    : 'Select a meal to see the total.';
+}
+
+function renderMealGrid() {
+  const grid = $('mealGrid');
+  if (!customerMenu.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><span class="ico">🍽️</span>No meals available right now.</div>';
+    return;
+  }
+  grid.innerHTML = customerMenu.map((m) => `
+    <div class="meal-card">
+      <div class="top">
+        <div class="meal">
+          <div class="meal-avatar">${esc(m.name.charAt(0).toUpperCase())}</div>
+          <div><div class="meal-name">${esc(m.name)}</div><div class="id-text">#${m.id}</div></div>
+        </div>
+        <div class="price">${money(m.price)}</div>
+      </div>
+      <button class="btn btn-primary" type="button" data-order="${m.id}" style="justify-content:center">
+        🛒 Order this
+      </button>
+    </div>`).join('');
+}
+
+/* ---- place an order (POST /api/orders) ---- */
+async function placeOrder(itemId) {
+  const name = $('cName').value.trim();
+  if (!name) { toast('Enter your name first', 'error'); $('cName').focus(); return; }
+
+  const item = customerMenu.find((m) => m.id === Number(itemId));
+  if (!item) { toast('That meal is no longer available', 'error'); return; }
+
+  const qty = Math.max(1, Number($('cQty').value) || 1);
+  const btn = $('cSubmit');
+  btn.disabled = true;
+  try {
+    const order = await api('/api/orders', {
+      method: 'POST',
+      body: JSON.stringify({
+        customer_name: name,
+        item_id: item.id,
+        item_name: item.name,
+        quantity: qty,
+        total_price: Math.round(item.price * qty * 100) / 100,   // calculated total
+      }),
+    });
+    myOrderIds.unshift(order.id);
+    myOrderIds = myOrderIds.slice(0, 8);
+    localStorage.setItem(CUSTOMER_KEY, JSON.stringify(myOrderIds));
+    toast('Order #' + order.id + ' placed — status: ' + order.status);
+    await loadMyOrders();
+    $('trackCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    toast(err.message, 'error');          // e.g. 409 sold out, 404 unknown meal
+    loadCustomerMenu();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---- poll my order status (GET /api/orders/:id) ---- */
+async function loadMyOrders() {
+  const box = $('trackList');
+  if (!myOrderIds.length) {
+    box.innerHTML = '<div class="empty"><span class="ico">🧾</span>No orders yet — place one above.</div>';
+    return;
+  }
+  const results = await Promise.all(myOrderIds.map(async (id) => {
+    try { return await api('/api/orders/' + id); }
+    catch (err) { return { id, error: err.message }; }
+  }));
+
+  if (!results.length) {
+    box.innerHTML = '<div class="empty"><span class="ico">🧾</span>No orders yet.</div>';
+    return;
+  }
+
+  box.innerHTML = results.map((o) => {
+    if (o.error) {
+      return '<div class="track-row"><div class="meta"><strong>Order #' + o.id + '</strong>' +
+             '<span>' + esc(o.error) + '</span></div>' + statusBadge('Pending') + '</div>';
+    }
+    const i = STAGES.indexOf(o.status);
+    return `
+      <div class="track-row">
+        <div class="meal-avatar">${esc(String(o.item_name || '?').charAt(0).toUpperCase())}</div>
+        <div class="meta">
+          <strong>Order #${o.id} · ${esc(o.item_name)} × ${o.quantity}</strong>
+          <span>${esc(o.customer_name)} · ${money(o.total_price)} · placed ${fmtTime(o.created_at)}</span>
+          <div class="timeline">
+            ${STAGES.map((s, n) =>
+              '<div class="step ' + (n < i ? 'done' : n === i ? 'current' : '') + '">' + s + '</div>'
+            ).join('')}
+          </div>
+        </div>
+        <div>${statusBadge(o.status)}</div>
+      </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   3. KITCHEN APP  (Developer 1)
+   ============================================================ */
+
+let kitchenOrders = [];
+let kitchenMenu = [];
+let kFilter = 'all';
+
+/* ---- fetch the order queue (GET /api/orders) ---- */
+async function loadKitchenOrders() {
+  try {
+    kitchenOrders = await api('/api/orders');
+    showError('kError', '');
+    renderStats();
+    renderOrders();
+    pingApi(true);
+  } catch (err) {
+    $('kOrders').innerHTML = '<tr><td colspan="8"><div class="empty"><span class="ico">⚠️</span>Could not load orders.</div></td></tr>';
+    showError('kError', 'Could not load orders: ' + err.message);
+    pingApi(false);
+  }
+}
+
+/* ---- fetch the menu (GET /api/menu/all) ---- */
+async function loadKitchenMenu() {
+  try {
+    kitchenMenu = await api('/api/menu/all');
+    renderMenu();
+  } catch (err) {
+    $('kMenu').innerHTML = '<tr><td colspan="4"><div class="empty">Could not load the menu.</div></td></tr>';
+  }
+}
+
+function renderStats() {
+  const count = (s) => kitchenOrders.filter((o) => o.status === s).length;
+  $('sPending').textContent = count('Pending');
+  $('sPreparing').textContent = count('Preparing');
+  $('sReady').textContent = count('Ready');
+  $('sRevenue').textContent = money(kitchenOrders.reduce((sum, o) => sum + Number(o.total_price || 0), 0));
+}
+
+function renderOrders() {
+  const q = $('kSearch').value.trim().toLowerCase();
+  const rows = kitchenOrders.filter((o) => {
+    const text = (o.id + ' ' + o.customer_name + ' ' + o.item_name).toLowerCase();
+    return text.includes(q) && (kFilter === 'all' || o.status === kFilter);
+  });
+
+  if (!rows.length) {
+    $('kOrders').innerHTML = '<tr><td colspan="8"><div class="empty"><span class="ico">🔔</span>' +
+      (kitchenOrders.length ? 'No orders match your search.' : 'No orders yet — the queue is clear.') +
+      '</div></td></tr>';
+    return;
+  }
+
+  $('kOrders').innerHTML = rows.map((o) => `
+    <tr>
+      <td class="muted">#${o.id}</td>
+      <td>${esc(o.customer_name)}</td>
+      <td>${esc(o.item_name)}</td>
+      <td class="num">${o.quantity}</td>
+      <td class="num price">${money(o.total_price)}</td>
+      <td>${statusBadge(o.status)}${dots(o.status)}</td>
+      <td class="muted nowrap">${fmtTime(o.created_at)}</td>
+      <td>
+        <div class="row-actions">
+          ${nextButton(o)}
+          ${statusControl(o)}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function renderMenu() {
+  if (!kitchenMenu.length) {
+    $('kMenu').innerHTML = '<tr><td colspan="4"><div class="empty">No meals yet — add your first one above.</div></td></tr>';
+    return;
+  }
+  $('kMenu').innerHTML = kitchenMenu.map((m) => `
+    <tr>
+      <td>
+        <div class="meal">
+          <div class="meal-avatar">${esc(m.name.charAt(0).toUpperCase())}</div>
+          <div><div class="meal-name">${esc(m.name)}</div><div class="id-text">#${m.id}</div></div>
+        </div>
+      </td>
+      <td class="num price">${money(m.price)}</td>
+      <td>
+        <div class="row-actions" style="justify-content:flex-start;gap:9px">
+          <button class="chip ${m.is_available ? 'active' : ''}" type="button" data-toggle="${m.id}">
+            ${m.is_available ? '✓ Available' : '○ Hidden'}
+          </button>
+        </div>
+      </td>
+      <td style="text-align:right">
+        <button class="icon-btn" type="button" data-del="${m.id}" title="Remove meal">🗑</button>
+      </td>
+    </tr>`).join('');
+}
+
+/* ---- change status (PATCH /api/orders/:id/status) ---- */
+async function setStatus(id, status) {
+  try {
+    await api('/api/orders/' + id + '/status', {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
+    toast('Order #' + id + ' → ' + status);
+    await loadKitchenOrders();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+/* ---- add a meal (POST /api/menu) ---- */
+async function addMeal(name, price) {
+  try {
+    await api('/api/menu', {
+      method: 'POST',
+      body: JSON.stringify({ name, price, is_available: true }),
+    });
+    toast(name + ' added to the menu');
+    await loadKitchenMenu();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+/* ---- toggle availability (PATCH /api/menu/:id/available) ---- */
+async function toggleAvailability(id, available) {
+  try {
+    await api('/api/menu/' + id + '/available', {
+      method: 'PATCH',
+      body: JSON.stringify({ is_available: available }),
+    });
+    toast('Meal is now ' + (available ? 'available' : 'hidden'));
+    await loadKitchenMenu();
+  } catch (err) {
+    toast(err.message, 'error');
+    await loadKitchenMenu();
+  }
+}
+
+async function removeMeal(id) {
+  try {
+    await api('/api/menu/' + id, { method: 'DELETE' });
+    toast('Meal removed');
+    await loadKitchenMenu();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+/* ============================================================
+   4. REFRESH / POLLING
+   ============================================================ */
+
+let currentApp = 'customer';
+
+/** Customer app: poll my orders every 5 seconds, menu every 15 seconds. */
+setInterval(() => {
+  if (currentApp !== 'customer' || document.visibilityState !== 'visible') return;
+  loadMyOrders();
+}, 5000);
+
+setInterval(() => {
+  if (currentApp !== 'customer' || document.visibilityState !== 'visible') return;
+  loadCustomerMenu();
+}, 15000);
+
+/** Kitchen app: poll the queue every 15 seconds, only while visible. */
+setInterval(() => {
+  if (currentApp !== 'kitchen' || document.visibilityState !== 'visible') return;
+  loadKitchenOrders();
+  loadKitchenMenu();
+}, 15000);
+
+/** Pause the indicator when the tab is hidden. */
+document.addEventListener('visibilitychange', () => {
+  const active = document.visibilityState === 'visible';
+  const pill = $('livePill');
+  pill.classList.toggle('paused', !active);
+  $('liveText').textContent = active ? 'Live · auto-refresh' : 'Paused · tab inactive';
+});
+
+/* ============================================================
+   5. CONNECTION INDICATOR
+   ============================================================ */
+function pingApi(ok) {
+  $('apiPill').classList.toggle('down', !ok);
+  $('apiText').textContent = 'API · ' + (ok ? 'connected' : 'unreachable');
+}
+
+/* ============================================================
+   6. EVENTS
+   ============================================================ */
+
+/* ---- app switcher ---- */
+document.querySelectorAll('.switcher button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    currentApp = btn.dataset.app;
+    document.querySelectorAll('.switcher button').forEach((b) => {
+      const on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    $('customerView').hidden = currentApp !== 'customer';
+    $('kitchenView').hidden = currentApp !== 'kitchen';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (currentApp === 'customer') { loadCustomerMenu(); loadMyOrders(); }
+    else { loadKitchenOrders(); loadKitchenMenu(); }
+  });
+});
+
+/* ---- customer ---- */
+$('orderForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  placeOrder($('cMeal').value);
+});
+$('cMeal').addEventListener('change', updateTotal);
+$('cQty').addEventListener('input', updateTotal);
+$('cRefresh').addEventListener('click', loadCustomerMenu);
+$('cClear').addEventListener('click', () => {
+  myOrderIds = [];
+  localStorage.removeItem(CUSTOMER_KEY);
+  loadMyOrders();
+  toast('Order history cleared');
+});
+$('scrollToTrack').addEventListener('click', () =>
+  $('trackCard').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+$('mealGrid').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-order]');
+  if (!btn) return;
+  $('cMeal').value = btn.dataset.order;
+  updateTotal();
+  placeOrder(btn.dataset.order);
+});
+
+/* ---- kitchen ---- */
+$('kRefresh').addEventListener('click', () => { loadKitchenOrders(); loadKitchenMenu(); });
+$('kAddJump').addEventListener('click', () => {
+  $('addCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('kMealName').focus();
+});
+$('kSearch').addEventListener('input', renderOrders);
+$('kChips').addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-filter]');
+  if (!chip) return;
+  kFilter = chip.dataset.filter;
+  document.querySelectorAll('#kChips .chip').forEach((c) => c.classList.toggle('active', c === chip));
+  renderOrders();
+});
+
+$('mealForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('kMealName').value.trim();
+  const price = Number($('kMealPrice').value);
+  if (!name || !isFinite(price) || price < 0) { toast('Enter a name and a valid price', 'error'); return; }
+  addMeal(name, price);
+  e.target.reset();
+});
+
+/* ---- status buttons (event delegation) ---- */
+$('kOrders').addEventListener('click', (e) => {
+  const opt = e.target.closest('[data-status]');
+  if (opt) { setStatus(Number(opt.dataset.id), opt.dataset.status); return; }
+
+  const nxt = e.target.closest('[data-next]');
+  if (nxt) {
+    const id = Number(nxt.dataset.next);
+    const order = kitchenOrders.find((o) => o.id === id);
+    if (order && NEXT_STATUS[order.status]) setStatus(id, NEXT_STATUS[order.status]);
+  }
+});
+
+/* ---- menu buttons (event delegation) ---- */
+$('kMenu').addEventListener('click', (e) => {
+  const tog = e.target.closest('[data-toggle]');
+  if (tog) {
+    const item = kitchenMenu.find((m) => m.id === Number(tog.dataset.toggle));
+    if (item) toggleAvailability(item.id, !item.is_available);
+    return;
+  }
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const id = Number(del.dataset.del);
+    const item = kitchenMenu.find((m) => m.id === id);
+    if (item && confirm('Remove "' + item.name + '" from the menu?')) removeMeal(id);
+  }
+});
+
+/* ---- theme ---- */
+$('themeBtn').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  $('themeBtn').textContent = dark ? '☾' : '☀';
+  localStorage.setItem('vk.theme', dark ? 'light' : 'dark');
+});
+
+/* ============================================================
+   7. BOOT
+   ============================================================ */
+(function boot() {
+  const theme = localStorage.getItem('vk.theme') === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  $('themeBtn').textContent = theme === 'dark' ? '☀' : '☾';
+  $('apiText').textContent = 'API · ' + (API_BASE || location.host || 'localhost:4001');
+  $('footBase').textContent = API_BASE || '(same origin)';
+
+  $('cName').value = localStorage.getItem('vk.customer.name') || '';
+  $('cName').addEventListener('change', () => localStorage.setItem('vk.customer.name', $('cName').value.trim()));
+
+  loadCustomerMenu();
+  loadMyOrders();
+})();
+</script>
+</body>
+</html>
