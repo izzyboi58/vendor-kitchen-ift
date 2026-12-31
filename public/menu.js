@@ -25,6 +25,16 @@ function rowFor(item) {
   const avatar = document.createElement('div');
   avatar.className = 'meal-avatar';
   avatar.textContent = item.name.charAt(0).toUpperCase();
+  if (item.image_url) {
+    const img = document.createElement('img');
+    img.className = 'meal-img';
+    img.src = item.image_url;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => img.remove(), { once: true });
+    avatar.appendChild(img);
+  }
   const info = document.createElement('div');
   const name = document.createElement('div');
   name.className = 'meal-name';
@@ -143,6 +153,7 @@ function openEdit(item) {
   $('editId').value = item.id;
   $('editName').value = item.name;
   $('editPrice').value = item.price;
+  $('editImage').value = item.image_url || '';
   $('editAvailable').checked = item.is_available;
   const pill = $('editAvailLabel');
   pill.textContent = item.is_available ? 'Available' : 'Hidden';
@@ -176,7 +187,12 @@ $('editForm').addEventListener('submit', async (event) => {
   try {
     await api(`/api/menu/${id}`, {
       method: 'PATCH',
-      body: JSON.stringify({ name, price, is_available: $('editAvailable').checked }),
+      body: JSON.stringify({
+        name,
+        price,
+        is_available: $('editAvailable').checked,
+        image_url: $('editImage').value.trim(),
+      }),
     });
     closeModal('editModal');
     showToast(`${name} updated`);
@@ -217,7 +233,12 @@ form.addEventListener('submit', async (event) => {
   try {
     await api('/api/menu', {
       method: 'POST',
-      body: JSON.stringify({ name, price, is_available: true }),
+      body: JSON.stringify({
+        name,
+        price,
+        is_available: true,
+        image_url: form.image.value.trim(),
+      }),
     });
     form.reset();
     $('name').focus();

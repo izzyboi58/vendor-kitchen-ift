@@ -308,10 +308,15 @@ tr.clickable { cursor: pointer; }
 .id-text { font-size: 11px; font-weight: 650; color: var(--muted); }
 .meal { display: flex; align-items: center; gap: 12px; }
 .meal-avatar {
+  position: relative; overflow: hidden;
   width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px;
   background: linear-gradient(145deg, #f6b26b, #d9672a); color: #fff;
   display: grid; place-items: center; font-weight: 800; font-size: 16px;
   box-shadow: 0 5px 12px rgba(217, 103, 42, .22);
+}
+.meal-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; border-radius: inherit;
 }
 .meal-name { font-weight: 680; }
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; }

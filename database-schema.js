@@ -28,7 +28,8 @@ CREATE TABLE IF NOT EXISTS menu_items (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   name         TEXT    NOT NULL,
   price        REAL    NOT NULL CHECK (price >= 0),
-  is_available INTEGER NOT NULL DEFAULT 1 CHECK (is_available IN (0, 1))
+  is_available INTEGER NOT NULL DEFAULT 1 CHECK (is_available IN (0, 1)),
+  image_url    TEXT
 );
 
 -- One order placed by one customer ------------------------
@@ -174,7 +175,7 @@ console.log('    • Deleting an order CASCADES and removes its order_items.');
 // ------------------------------------------------------------
 
 const insertMenu = db.prepare(
-  'INSERT INTO menu_items (name, price, is_available) VALUES (?, ?, ?)'
+  'INSERT INTO menu_items (name, price, is_available, image_url) VALUES (?, ?, ?, ?)'
 );
 const meals = [
   ['Margherita Pizza', 12.5, 1],

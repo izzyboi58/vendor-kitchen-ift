@@ -34,6 +34,7 @@ function menuRow(row) {
     name: row.name,
     price: Number(row.price),
     is_available: Boolean(row.is_available),
+    image_url: row.image_url || null,
   };
 }
 
@@ -86,6 +87,7 @@ function ensureInit() {
             created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
           );
           CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+          ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS image_url TEXT;
         `);
         const { rows } = await client.query('SELECT COUNT(*)::int AS n FROM menu_items');
         if (rows[0].n === 0) {
@@ -133,11 +135,11 @@ async function getMenuItem(id) {
   return menuRow(rows[0]);
 }
 
-async function createMenuItem({ name, price, is_available }) {
+async function createMenuItem({ name, price, is_available, image_url }) {
   await ensureInit();
   const { rows } = await pool.query(
-    'INSERT INTO menu_items (name, price, is_available) VALUES ($1, $2, $3) RETURNING *',
-    [name, price, Boolean(is_available)]
+    'INSERT INTO menu_items (name, price, is_available, image_url) VALUES ($1, $2, $3, $4) RETURNING *',
+    [name, price, Boolean(is_available), image_url || null]
   );
   return menuRow(rows[0]);
 }
@@ -151,11 +153,11 @@ async function setMenuAvailability(id, isAvailable) {
   return menuRow(rows[0]);
 }
 
-async function updateMenuItem(id, { name, price }) {
+async function updateMenuItem(id, { name, price, image_url }) {
   await ensureInit();
   const { rows } = await pool.query(
-    'UPDATE menu_items SET name = $1, price = $2 WHERE id = $3 RETURNING *',
-    [name, price, id]
+    'UPDATE menu_items SET name = $1, price = $2, image_url = $3 WHERE id = $4 RETURNING *',
+    [name, price, image_url || null, id]
   );
   return menuRow(rows[0]);
 }

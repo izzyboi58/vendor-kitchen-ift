@@ -212,6 +212,24 @@ function toBool(value, fallback = true) {
   return fallback;
 }
 
+// Optional meal image: an http(s) URL, an absolute site path, or a data:image URI.
+// Empty / missing values clear the image (stored as NULL).
+function toImageUrl(value) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') {
+    throw new HttpError(400, '"image_url" must be a string');
+  }
+  const trimmed = value.trim();
+  if (trimmed === '') return null;
+  if (trimmed.length > 2000) {
+    throw new HttpError(400, '"image_url" must be 2000 characters or fewer');
+  }
+  if (!/^(https?:\/\/|\/|data:image\/)/i.test(trimmed)) {
+    throw new HttpError(400, '"image_url" must be an http(s) URL, a site path, or a data:image URI');
+  }
+  return trimmed;
+}
+
 function parseId(raw) {
   const id = Number(raw);
   if (!Number.isInteger(id) || id < 1) {
@@ -241,6 +259,9 @@ function serveStatic(pathname, res) {
     '/settings': 'settings.html',
     '/login': 'login.html',
     '/reset-password': 'reset-password.html',
+    // Customer ordering site (integrated from Developer 2)
+    '/order': 'order/index.html',
+    '/order/': 'order/index.html',
   }[pathname];
   const relative = routeFile || pathname.replace(/^\/+/, '');
   const filePath = path.resolve(PUBLIC_DIR, relative);
@@ -280,11 +301,11 @@ const API_DOCS = {
     { method: 'GET', path: '/api/health', description: 'Health check.' },
     { method: 'GET', path: '/api/auth/config', description: 'Supabase Auth settings for the browser (public).' },
     { method: 'GET', path: '/api/stats', auth: 'session required', description: 'Orders, revenue, menu counts, top items and 7-day trend.' },
-    { method: 'GET', path: '/api/menu', description: 'List AVAILABLE menu items (for the customer app).' },
+    { method: 'GET', path: '/api/menu', description: 'List AVAILABLE menu items with images (for the customer app).' },
     { method: 'GET', path: '/api/menu/all', auth: 'session required', description: 'List ALL menu items (for the vendor manager).' },
     { method: 'GET', path: '/api/menu/:id', description: 'Get one menu item.' },
-    { method: 'POST', path: '/api/menu', auth: 'session required', body: '{ name, price, is_available? }', description: 'Add a new meal.' },
-    { method: 'PATCH', path: '/api/menu/:id', auth: 'session required', body: '{ name?, price?, is_available? }', description: 'Edit a meal.' },
+    { method: 'POST', path: '/api/menu', auth: 'session required', body: '{ name, price, is_available?, image_url? }', description: 'Add a new meal (image_url optional).' },
+    { method: 'PATCH', path: '/api/menu/:id', auth: 'session required', body: '{ name?, price?, is_available?, image_url? }', description: 'Edit a meal (empty image_url clears it).' },
     { method: 'DELETE', path: '/api/menu/:id', auth: 'session required', description: 'Remove a meal.' },
     { method: 'PATCH', path: '/api/menu/:id/available', auth: 'session required', body: '{ is_available: boolean }', description: 'Toggle a meal availability.' },
     { method: 'POST', path: '/api/orders', body: '{ customer_name, item_id, quantity? }', description: 'Create an order for an available meal; returns it with its id and status "Pending". 404 for unknown item_id, 400 for an unavailable meal.' },
@@ -358,7 +379,8 @@ async function handler(req, res) {
       const name = toText(body.name, 'name');
       const price = toNumber(body.price, 'price', { min: 0 });
       const is_available = toBool(body.is_available, true);
-      sendJson(res, 201, await db.createMenuItem({ name, price, is_available }));
+      const image_url = toImageUrl(body.image_url);
+      sendJson(res, 201, await db.createMenuItem({ name, price, is_available, image_url }));
       return;
     }
 
@@ -391,7 +413,10 @@ async function handler(req, res) {
       const body = await readJson(req);
       const name = body.name !== undefined ? toText(body.name, 'name') : current.name;
       const price = body.price !== undefined ? toNumber(body.price, 'price', { min: 0 }) : current.price;
-      let updated = await db.updateMenuItem(id, { name, price });
+      const image_url = body.image_url !== undefined
+        ? toImageUrl(body.image_url)
+        : current.image_url;
+      let updated = await db.updateMenuItem(id, { name, price, image_url });
       if (body.is_available !== undefined) {
         updated = await db.setMenuAvailability(id, toBool(body.is_available));
       }

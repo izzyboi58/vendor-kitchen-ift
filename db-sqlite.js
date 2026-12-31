@@ -39,6 +39,12 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 `);
 
+// Auto-migration: meal images were added after the first release.
+const menuColumns = db.prepare('PRAGMA table_info(menu_items)').all();
+if (!menuColumns.some((col) => col.name === 'image_url')) {
+  db.exec('ALTER TABLE menu_items ADD COLUMN image_url TEXT');
+}
+
 // Give Developer 2 something to show in the customer app on first run.
 const menuCount = db.prepare('SELECT COUNT(*) AS n FROM menu_items').get().n;
 if (menuCount === 0) {
@@ -65,6 +71,7 @@ function menuRow(row) {
     name: row.name,
     price: Number(row.price),
     is_available: Boolean(row.is_available),
+    image_url: row.image_url || null,
   };
 }
 
@@ -91,12 +98,14 @@ const statements = {
   allMenu: db.prepare('SELECT * FROM menu_items ORDER BY id ASC'),
   menuById: db.prepare('SELECT * FROM menu_items WHERE id = ?'),
   insertMenu: db.prepare(
-    'INSERT INTO menu_items (name, price, is_available) VALUES (?, ?, ?)'
+    'INSERT INTO menu_items (name, price, is_available, image_url) VALUES (?, ?, ?, ?)'
   ),
   setAvailability: db.prepare(
     'UPDATE menu_items SET is_available = ? WHERE id = ?'
   ),
-  updateMenu: db.prepare('UPDATE menu_items SET name = ?, price = ? WHERE id = ?'),
+  updateMenu: db.prepare(
+    'UPDATE menu_items SET name = ?, price = ?, image_url = ? WHERE id = ?'
+  ),
   deleteMenu: db.prepare('DELETE FROM menu_items WHERE id = ?'),
 
   allOrders: db.prepare('SELECT * FROM orders ORDER BY id DESC'),
@@ -148,8 +157,8 @@ function getMenuItem(id) {
   return menuRow(statements.menuById.get(id));
 }
 
-function createMenuItem({ name, price, is_available }) {
-  const result = statements.insertMenu.run(name, price, is_available ? 1 : 0);
+function createMenuItem({ name, price, is_available, image_url }) {
+  const result = statements.insertMenu.run(name, price, is_available ? 1 : 0, image_url || null);
   return getMenuItem(Number(result.lastInsertRowid));
 }
 
@@ -158,8 +167,8 @@ function setMenuAvailability(id, isAvailable) {
   return result.changes > 0 ? getMenuItem(id) : null;
 }
 
-function updateMenuItem(id, { name, price }) {
-  const result = statements.updateMenu.run(name, price, id);
+function updateMenuItem(id, { name, price, image_url }) {
+  const result = statements.updateMenu.run(name, price, image_url || null, id);
   return result.changes > 0 ? getMenuItem(id) : null;
 }
 
