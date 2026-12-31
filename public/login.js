@@ -102,6 +102,14 @@ function friendlyError(err) {
     $('forgotSubmit').disabled = true;
   }
 
+  // Google sign-in stays hidden until the provider is enabled in Supabase
+  // (email/password works regardless).
+  if (auth.googleEnabled !== true) {
+    $('googleBtn').hidden = true;
+    const divider = document.querySelector('.auth-divider');
+    if (divider) divider.hidden = true;
+  }
+
   const next = params.get('next');
   const target = next && next.startsWith('/') ? next : '/';
 
