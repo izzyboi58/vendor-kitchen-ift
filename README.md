@@ -3,8 +3,9 @@
 Vendor website, SQLite database and REST API for the IFT project.
 
 - **🌐 Live site (Vercel):** https://vendor-kitchen-ift.vercel.app
-- **Local vendor API + website:** `http://localhost:4001`
-- **Customer app (Developer 2):** `http://localhost:4002` — allowed by CORS
+- **🍽️ Customer ordering site (live):** https://vendor-kitchen-ift.vercel.app/order — Developer 2's app, integrated into this deployment
+- **Local vendor API + website:** `http://localhost:4001` (customer site at `/order`)
+- **Customer app (Developer 2, original):** `http://localhost:4002` — allowed by CORS · https://ooluwajubelo-hub.github.io/Assignment/
 
 ## Run it
 
@@ -24,10 +25,17 @@ Then open:
 | Kitchen Orders | http://localhost:4001/orders | Searchable order queue, status filters, detail view, CSV export |
 | Analytics | http://localhost:4001/analytics | Revenue, order distribution, 7-day trends, best sellers |
 | Settings | http://localhost:4001/settings | Branding, light/dark theme, hours, API connection check |
+| 🍽️ Customer ordering site | http://localhost:4001/order | Public menu, order placement, live status tracking (auto-refresh) |
 | API self-documentation | http://localhost:4001/api | Full endpoint list |
 | Health check | http://localhost:4001/api/health | Simple `{"ok":true}` |
 
 The database is created automatically at `data/vendor.db` and seeded with a few sample meals on first run. Delete that file to reset everything.
+
+## Customer ordering site (integrated)
+
+Developer 2's ordering app ships inside this deployment at **`/order`** — menu with meal images, checkout, and a tracking page that auto-polls the status every 5 seconds (Pending → Preparing → Ready updates live without clicking Refresh). It calls the same REST API on the same origin, so no CORS is needed in production.
+
+The vendor dashboard and `/order` are **public right now**. The Supabase login gate is built (see `AUTH_SETUP.md`) but disabled — its keys were removed from the server environment. To re-enable: uncomment the 3 lines in `.env.local`, add `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `VENDOR_EMAIL` to Vercel, and redeploy.
 
 ## API contract for Developer 2
 
@@ -37,12 +45,14 @@ All responses are JSON. Base URL: `http://localhost:4001`.
 List of **available** meals only (this is what the customer app should show).
 
 ```json
-[{ "id": 1, "name": "Margherita Pizza", "price": 12.5, "is_available": true }]
+[{ "id": 1, "name": "Margherita Pizza", "price": 4500, "is_available": true, "image_url": "https://…/pizza.jpg" }]
 ```
 
+`image_url` is optional (`null` when unset) and renders as the card thumbnail on `/order` (letter-avatar fallback if missing).
+
 ### `POST /api/menu`
-Vendor adds a meal. Body: `{ "name": "Chicken Curry", "price": 13.5, "is_available": true }`
-(`is_available` is optional, defaults to `true`). Returns `201` and the created item.
+Vendor adds a meal. Body: `{ "name": "Jollof Rice", "price": 2000, "is_available": true, "image_url": "https://…/jollof.jpg" }`
+(`is_available` defaults to `true`; `image_url` optional — http(s) URL, site path or `data:image` URI). Returns `201` and the created item.
 
 ### `POST /api/orders` ⭐ customer places an order
 Body:
@@ -57,7 +67,7 @@ Body:
 }
 ```
 
-`quantity` defaults to `1`. `total_price` defaults to the menu item's price × quantity. Returns `201` with the saved order, including its generated `id` and `status: "Pending"`:
+`quantity` defaults to `1`. `item_id` must be an **available** menu item (unknown id → `404`, hidden meal → `400`); `item_name` and `total_price` (price × quantity) are derived server-side. Returns `201` with the saved order, including its generated `id` and `status: "Pending"`:
 
 ```json
 {
@@ -95,7 +105,7 @@ Body: `{ "status": "Preparing" }` (one of `Pending`, `Preparing`, `Ready`). Retu
 Errors return a JSON body like `{ "error": "Order not found" }` with an appropriate HTTP status (`400`, `404`, `405`, `413`, `500`). All endpoints handle `OPTIONS` preflight for the allowed origins.
 
 ### CORS
-`http://localhost:4002` and `http://127.0.0.1:4002` are allowed by default, with methods `GET, POST, PATCH, DELETE, OPTIONS` and header `Content-Type`. Add more origins with an environment variable:
+`http://localhost:4002`, `http://127.0.0.1:4002` and `https://ooluwajubelo-hub.github.io` are allowed by default, with methods `GET, POST, PATCH, DELETE, OPTIONS` and header `Content-Type`. Add more origins with an environment variable:
 
 ```bash
 ALLOWED_ORIGINS=http://localhost:5173,http://192.168.1.5:4002 npm start
@@ -105,7 +115,7 @@ ALLOWED_ORIGINS=http://localhost:5173,http://192.168.1.5:4002 npm start
 
 `data/vendor.db` (SQLite via built-in `node:sqlite`), initialized by `db.js`:
 
-- **menu_items** — `id`, `name`, `price`, `is_available` (stored as 1/0, returned as JSON booleans)
+- **menu_items** — `id`, `name`, `price`, `is_available` (stored as 1/0, returned as JSON booleans), `image_url` (optional; auto-migrated on existing databases)
 - **orders** — `id`, `customer_name`, `item_id`, `item_name`, `quantity`, `total_price`, `status` (default `Pending`), plus `created_at` for display
 
 A CHECK constraint restricts statuses to `Pending`, `Preparing`, `Ready`.
@@ -122,20 +132,23 @@ Live at **https://vendor-kitchen-ift.vercel.app**.
 ## Files
 
 ```
-server.js          REST API + static file server
-db.js              SQLite schema and queries
+server.js          REST API + static file server (+ /order routes, auth gate)
+db.js              picks the SQLite or Postgres adapter
+db-sqlite.js       local SQLite adapter (auto-migrates image_url)
+db-postgres.js     hosted Neon Postgres adapter (Vercel)
+database-schema.js deliverable schema (menu_items, orders, order_items)
+AUTH_SETUP.md      login setup guide (currently disabled — site is open)
+vercel.json        rewrites for the five pages, /login and /order
 public/
   dashboard.html   Overview page
   menu.html        Menu Manager page (alias: /menu)
   orders.html      Kitchen Orders Dashboard
   analytics.html   Analytics page
   settings.html    Settings page
+  login.html       sign-in page (auth parked — keys removed)
   common.js        shared API, modal, theme and navigation helpers
-  dashboard.js     overview logic
-  menu.js          menu page logic
-  orders.js        order queue logic
-  analytics.js     charts and reports logic
-  settings.js      preferences logic
+  auth.js          session gate (only active when Supabase keys are set)
+  order/           integrated customer ordering site (served at /order)
   styles.css       shared design system (light + dark)
 data/vendor.db     generated on first run
 ```
