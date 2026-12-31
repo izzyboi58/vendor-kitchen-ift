@@ -24,6 +24,8 @@ const allowedOrigins = new Set([
   'http://127.0.0.1:4002',
   'http://localhost:4001',
   'http://127.0.0.1:4001',
+  // Developer 2's customer website (GitHub Pages)
+  'https://ooluwajubelo-hub.github.io',
 ]);
 for (const origin of (process.env.ALLOWED_ORIGINS || '').split(',')) {
   const trimmed = origin.trim();
@@ -285,7 +287,7 @@ const API_DOCS = {
     { method: 'PATCH', path: '/api/menu/:id', auth: 'session required', body: '{ name?, price?, is_available? }', description: 'Edit a meal.' },
     { method: 'DELETE', path: '/api/menu/:id', auth: 'session required', description: 'Remove a meal.' },
     { method: 'PATCH', path: '/api/menu/:id/available', auth: 'session required', body: '{ is_available: boolean }', description: 'Toggle a meal availability.' },
-    { method: 'POST', path: '/api/orders', body: '{ customer_name, item_id, item_name, quantity?, total_price? }', description: 'Create an order; returns it with its id and status "Pending".' },
+    { method: 'POST', path: '/api/orders', body: '{ customer_name, item_id, quantity? }', description: 'Create an order for an available meal; returns it with its id and status "Pending". 404 for unknown item_id, 400 for an unavailable meal.' },
     { method: 'GET', path: '/api/orders', auth: 'session required', description: 'List all orders (newest first).' },
     { method: 'GET', path: '/api/orders/:id', description: 'Get a single order.' },
     { method: 'PATCH', path: '/api/orders/:id/status', auth: 'session required', body: '{ status: "Pending" | "Preparing" | "Ready" }', description: 'Update an order status.' },
@@ -411,9 +413,15 @@ async function handler(req, res) {
       const customer_name = toText(body.customer_name, 'customer_name');
       const item_id = toNumber(body.item_id, 'item_id', { min: 1, integer: true });
       const item = await db.getMenuItem(item_id);
+      if (!item) {
+        throw new HttpError(404, 'Menu item not found — choose a meal from the current menu');
+      }
+      if (item.is_available === false) {
+        throw new HttpError(400, `"${item.name}" is not available for ordering`);
+      }
       const item_name = body.item_name !== undefined
         ? toText(body.item_name, 'item_name')
-        : item?.name;
+        : item.name;
       if (!item_name) throw new HttpError(400, '"item_name" is required');
 
       let quantity = 1;
